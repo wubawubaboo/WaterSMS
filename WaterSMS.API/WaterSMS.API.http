@@ -1,0 +1,6 @@
+@WaterSMS.API_HostAddress = http://localhost:5084
+
+GET {{WaterSMS.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

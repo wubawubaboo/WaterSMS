@@ -1,0 +1,15 @@
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\bin\Debug\net10.0\WaterSMS.Business.deps.json
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\bin\Debug\net10.0\WaterSMS.Business.dll
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\bin\Debug\net10.0\WaterSMS.Business.pdb
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\bin\Debug\net10.0\WaterSMS.Models.dll
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\bin\Debug\net10.0\WaterSMS.Models.pdb
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.csproj.AssemblyReference.cache
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.GeneratedMSBuildEditorConfig.editorconfig
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.AssemblyInfoInputs.cache
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.AssemblyInfo.cs
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.csproj.CoreCompileInputs.cache
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.311BE153.Up2Date
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.dll
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\refint\WaterSMS.Business.dll
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.pdb
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\ref\WaterSMS.Business.dll

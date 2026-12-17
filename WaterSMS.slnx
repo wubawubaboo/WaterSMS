@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="WaterSMS.API/WaterSMS.API.csproj" />
+  <Project Path="WaterSMS.Business/WaterSMS.Business.csproj" />
+  <Project Path="WaterSMS.Data/WaterSMS.Data.csproj" />
+  <Project Path="WaterSMS.Models/WaterSMS.Models.csproj" />
+</Solution>
