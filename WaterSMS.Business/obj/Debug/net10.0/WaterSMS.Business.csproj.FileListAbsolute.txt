@@ -13,3 +13,4 @@ C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.d
 C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\refint\WaterSMS.Business.dll
 C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.pdb
 C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\ref\WaterSMS.Business.dll
+C:\xampp\htdocs\WaterSMS\WaterSMS.Business\obj\Debug\net10.0\WaterSMS.Business.sourcelink.json

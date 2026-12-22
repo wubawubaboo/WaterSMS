@@ -10,3 +10,4 @@ C:\xampp\htdocs\WaterSMS\WaterSMS.Models\obj\Debug\net10.0\refint\WaterSMS.Model
 C:\xampp\htdocs\WaterSMS\WaterSMS.Models\obj\Debug\net10.0\WaterSMS.Models.pdb
 C:\xampp\htdocs\WaterSMS\WaterSMS.Models\obj\Debug\net10.0\ref\WaterSMS.Models.dll
 C:\xampp\htdocs\WaterSMS\WaterSMS.Models\obj\Debug\net10.0\WaterSMS.0FF1E0AD.Up2Date
+C:\xampp\htdocs\WaterSMS\WaterSMS.Models\obj\Debug\net10.0\WaterSMS.Models.sourcelink.json

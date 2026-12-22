@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WaterSMS.Data")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+657e2056feaab84252a77573f06b132f7df73a92")]
 [assembly: System.Reflection.AssemblyProductAttribute("WaterSMS.Data")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WaterSMS.Data")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
