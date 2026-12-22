@@ -29,7 +29,7 @@ public class WorkflowActionPermissionConfiguration
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Permission)
-            .WithMany()
+            .WithMany(x => x.WorkflowActionPermissions)
             .HasForeignKey(x => x.PermissionId)
             .OnDelete(DeleteBehavior.Restrict);
 

@@ -66,7 +66,7 @@ public class RpaConfiguration : IEntityTypeConfiguration<Rpa>
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.OriginDepartment)
-            .WithMany()
+            .WithMany(x => x.OriginatedRpas)
             .HasForeignKey(x => x.OriginDepartmentId)
             .OnDelete(DeleteBehavior.Restrict);
 

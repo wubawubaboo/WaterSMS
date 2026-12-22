@@ -1,0 +1,448 @@
+WATERSMS API - POSTMAN ENDPOINTS AND TESTS
+==========================================
+
+This guide documents the HTTP routes currently exposed by the API controllers.
+It includes example requests, authentication requirements, expected results,
+and Postman test scripts. It does not claim that database-backed requests will
+work unless the SQL Server database and required stored procedures are installed.
+
+
+1. RUNNING THE API
+------------------
+
+The launch profile in WaterSMS.API/Properties/launchSettings.json uses:
+
+  HTTP:  http://localhost:5084
+  HTTPS: https://localhost:7070
+
+The application redirects HTTP to HTTPS. For local Postman testing, either use
+https://localhost:7070 and configure Postman to trust the local development
+certificate, or disable SSL certificate verification in Postman's local
+development settings. Alternatively, use the HTTP URL and follow its redirect.
+
+The API reads the SQL connection string and JWT configuration from application
+configuration. Jwt:SigningKey must be supplied as a base64-encoded key, and
+Jwt:Issuer and Jwt:Audience must be configured consistently for token creation
+and validation. Supply secrets through .NET user-secrets or environment
+variables; do not put a real signing key into a committed settings file.
+
+For a local test setup, open PowerShell in the WaterSMS.API project directory
+and configure a local issuer, audience, and random signing key:
+
+  dotnet user-secrets set "Jwt:Issuer" "WaterSMS.Local"
+  dotnet user-secrets set "Jwt:Audience" "WaterSMS.Postman"
+  $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+  $key = New-Object byte[] 32
+  $rng.GetBytes($key)
+  dotnet user-secrets set "Jwt:SigningKey" ([Convert]::ToBase64String($key))
+
+These settings are local development values. Do not copy the signing key into
+source control or use it outside local testing.
+
+Run POSTMAN_DUMMY_DATA.sql against the WaterSMS database before using the
+sample credentials and workflow records below. The seed script prints the
+department, permission, and three RPA IDs to use in Postman. It resets only
+its specifically named seed RPAs when run again.
+
+
+2. POSTMAN ENVIRONMENT
+----------------------
+
+Create a Postman environment with these variables:
+
+  baseUrl                 https://localhost:7070
+  token                   (leave empty; successful login stores it)
+  username                postman.seed.admin
+  password                PostmanTest123!
+  readerUsername          postman.seed.reader
+  readerPassword          PostmanTest123!
+  reviewRpaNumber         (review_rpa_number from seed script output)
+  approveRpaNumber        (approve_rpa_number from seed script output)
+  cancelRpaNumber         (cancel_rpa_number from seed script output)
+  year                    (for example 2026)
+  top                     10
+  departmentId            (department_id from seed script output)
+  userCreatePermissionId  (user_create_permission_id from seed script output)
+
+For authenticated requests, use the Authorization tab:
+
+  Type: Bearer Token
+  Token: {{token}}
+
+Unless specified otherwise, send JSON requests with:
+
+  Content-Type: application/json
+  Accept: application/json
+
+Use the Postman Tests tab snippets shown for each request. Request paths are
+relative to {{baseUrl}}.
+
+
+3. AUTHENTICATION
+-----------------
+
+POST {{baseUrl}}/api/auth/login
+
+Purpose:
+  Validate a user's credentials and obtain a JWT access token.
+
+Authentication:
+  None.
+
+Body (raw JSON):
+  {
+    "username": "{{username}}",
+    "password": "{{password}}"
+  }
+
+Data requirements:
+  The seed script creates an active admin and a restricted reader account.
+  Their test password is PostmanTest123!. Use {{username}} and {{password}} for
+  the admin, or {{readerUsername}} and {{readerPassword}} for the reader.
+  Never use these test credentials outside a local test database.
+
+Expected:
+  200 OK. Response includes accessToken, expiresAt, and user details, including
+  permissions. Invalid credentials return 401 Unauthorized.
+
+Tests for a successful login:
+  pm.test("Login succeeds", function () {
+      pm.response.to.have.status(200);
+      const body = pm.response.json();
+      pm.expect(body.accessToken).to.be.a("string").and.not.empty;
+      pm.expect(body.expiresAt).to.exist;
+      pm.expect(body.user).to.be.an("object");
+      pm.environment.set("token", body.accessToken);
+  });
+
+Negative test:
+  Send an invalid username or password. Expect 401.
+
+
+GET {{baseUrl}}/api/auth/me
+
+Purpose:
+  Confirm the bearer token is valid and inspect the caller's identity and
+  permission claims.
+
+Authentication:
+  Bearer token required.
+
+Body:
+  None.
+
+Expected:
+  200 OK with userId, username, and permissions.
+
+Tests:
+  pm.test("Current user is returned", function () {
+      pm.response.to.have.status(200);
+      const body = pm.response.json();
+      pm.expect(body.userId).to.exist;
+      pm.expect(body.username).to.be.a("string").and.not.empty;
+      pm.expect(body.permissions).to.be.an("array");
+  });
+
+Negative test:
+  Clear the Authorization header/token and send again. Expect 401.
+
+
+4. USERS
+-------
+
+POST {{baseUrl}}/api/users
+
+Purpose:
+  Create a user and assign zero or more permissions.
+
+Authentication:
+  Bearer token with the "User.Create" permission is required.
+
+Body (raw JSON):
+  {
+    "fullname": "Postman Test User",
+    "username": "postman-test-user-unique",
+    "position": "Tester",
+    "departmentId": {{departmentId}},
+    "password": "ChangeThis123!",
+    "permissionIds": [{{userCreatePermissionId}}]
+  }
+
+Data requirements:
+  fullname: required, at most 150 characters.
+  username: required, at most 50 characters, and must be unique.
+  position: required, at most 100 characters.
+  departmentId: required and must identify an existing department.
+  password: required and at least 8 characters.
+  permissionIds: optional array; every ID must identify an existing permission.
+  Use an unused username for a successful create test.
+
+Expected:
+  201 Created with the new user ID and profile. Duplicate username returns
+  409 Conflict. Missing department returns 404. Invalid permission IDs or
+  request validation errors return 400. A valid token without User.Create
+  returns 403.
+
+Tests:
+  pm.test("User is created", function () {
+      pm.response.to.have.status(201);
+      const body = pm.response.json();
+      pm.expect(body.userId).to.exist;
+      pm.expect(body.username).to.eql("postman-test-user-unique");
+      pm.expect(body.departmentId).to.exist;
+      pm.expect(body.permissions).to.be.an("array");
+      pm.environment.set("createdUserId", body.userId);
+  });
+
+Negative tests:
+  - Repeat the request with the same username: expect 409.
+  - Use a departmentId that does not exist: expect 404.
+  - Use a permissionIds entry that does not exist: expect 400.
+  - Omit the token: expect 401.
+  - Login with {{readerUsername}} / {{readerPassword}}, then use its token:
+    expect 403 because the seeded reader does not have User.Create.
+
+
+5. RPA WORKFLOW
+---------------
+
+All three routes require a bearer token with the named permission and an
+existing RPA workflow state that permits the requested action. The database
+stored procedures also enforce workflow-step permissions and configuration.
+Use the matching seeded RPA number for each state-changing test. The seed
+script creates independent records so testing one action does not invalidate
+the other action examples.
+
+POST {{baseUrl}}/api/rpa-workflow/{{reviewRpaNumber}}/review
+
+Purpose:
+  Record the current user's review action on the RPA workflow.
+
+Authentication:
+  Bearer token with "RPA.Review".
+
+Body:
+  None.
+
+Expected:
+  200 OK with a success message.
+
+Tests:
+  pm.test("RPA review succeeds", function () {
+      pm.response.to.have.status(200);
+      pm.expect(pm.response.json().message).to.be.a("string");
+  });
+
+
+POST {{baseUrl}}/api/rpa-workflow/{{approveRpaNumber}}/approve
+
+Purpose:
+  Submit an approval action, optionally with remarks.
+
+Authentication:
+  Bearer token with "RPA.Approve".
+
+Body (raw JSON):
+  {
+    "remarks": "Reviewed and approved."
+  }
+
+Data requirements:
+  remarks is optional at the API DTO level. The configured workflow action may
+  require remarks, in which case the database rejects an empty value. Use the
+  exact current workflow step and a user authorized to approve it.
+
+Expected:
+  200 OK with a success message.
+
+Tests:
+  pm.test("RPA approval succeeds", function () {
+      pm.response.to.have.status(200);
+      pm.expect(pm.response.json().message).to.be.a("string");
+  });
+
+
+POST {{baseUrl}}/api/rpa-workflow/{{cancelRpaNumber}}/cancel
+
+Purpose:
+  Cancel an RPA through its configured workflow action.
+
+Authentication:
+  Bearer token with "RPA.Cancel".
+
+Body (raw JSON):
+  {
+    "remarks": "Cancellation reason."
+  }
+
+Data requirements:
+  remarks is a string in the request DTO; the workflow may require non-empty
+  remarks. Use an RPA that is still active and eligible for cancellation.
+
+Expected:
+  200 OK with a success message.
+
+Tests:
+  pm.test("RPA cancellation succeeds", function () {
+      pm.response.to.have.status(200);
+      pm.expect(pm.response.json().message).to.be.a("string");
+  });
+
+
+Negative workflow tests:
+  - Omit the bearer token: expect 401.
+  - Use a token without the route permission: expect 403.
+  - Use an invalid RPA number, inactive workflow, or action disallowed at the
+    current step: expect the request not to succeed. Database exceptions are
+    not translated into consistent API status codes in these controllers, so
+    assert that the response is non-2xx rather than assuming a particular code.
+  - Do not reuse the same RPA for multiple state-changing tests unless the
+    workflow is reset; review/approve/cancel can change its state.
+
+
+6. DASHBOARD
+------------
+
+All dashboard routes require any valid bearer token. They do not have
+route-specific permission policies in the current controller.
+
+GET {{baseUrl}}/api/dashboard/status-counts
+
+Purpose:
+  Return counts of RPAs grouped by status.
+
+Authentication:
+  Bearer token required.
+
+Body:
+  None.
+
+Expected:
+  200 OK with an array of objects containing status and total.
+
+Tests:
+  pm.test("Status counts are returned", function () {
+      pm.response.to.have.status(200);
+      const body = pm.response.json();
+      pm.expect(body).to.be.an("array");
+      if (body.length > 0) {
+          pm.expect(body[0]).to.have.property("status");
+          pm.expect(body[0].total).to.be.a("number");
+      }
+  });
+
+
+GET {{baseUrl}}/api/dashboard/monthly-stats/{{year}}
+
+Purpose:
+  Return monthly RPA counts for the requested year.
+
+Authentication:
+  Bearer token required.
+
+Body:
+  None. The year is a route parameter, for example /monthly-stats/2026.
+
+Expected:
+  200 OK with an array containing month, month_Name, and total values.
+
+Tests:
+  pm.test("Monthly statistics are returned", function () {
+      pm.response.to.have.status(200);
+      const body = pm.response.json();
+      pm.expect(body).to.be.an("array");
+      if (body.length > 0) {
+          pm.expect(body[0]).to.have.property("month");
+          pm.expect(body[0]).to.have.property("month_Name");
+          pm.expect(body[0].total).to.be.a("number");
+      }
+  });
+
+
+GET {{baseUrl}}/api/dashboard/recent?top={{top}}
+
+Purpose:
+  Return the most recent RPAs.
+
+Authentication:
+  Bearer token required.
+
+Query parameters:
+  top: optional integer, defaults to 10.
+
+Body:
+  None.
+
+Expected:
+  200 OK with an array of RPA summaries, including RPA number, subject,
+  activity date/time, status, received/posted timestamps, and conductor.
+
+Tests:
+  pm.test("Recent RPAs are returned", function () {
+      pm.response.to.have.status(200);
+      const body = pm.response.json();
+      pm.expect(body).to.be.an("array");
+      if (body.length > 0) {
+          pm.expect(body[0]).to.have.property("rpa_Number");
+          pm.expect(body[0]).to.have.property("subject");
+          pm.expect(body[0]).to.have.property("status");
+      }
+  });
+
+
+GET {{baseUrl}}/api/dashboard/pending?top={{top}}
+
+Purpose:
+  Return pending RPAs.
+
+Authentication:
+  Bearer token required.
+
+Query parameters:
+  top: optional integer, defaults to 10.
+
+Body:
+  None.
+
+Expected:
+  200 OK with an array of pending RPA summaries.
+
+Tests:
+  pm.test("Pending RPAs are returned", function () {
+      pm.response.to.have.status(200);
+      const body = pm.response.json();
+      pm.expect(body).to.be.an("array");
+      body.forEach(function (item) {
+          pm.expect(item.status).to.eql("Pending");
+      });
+  });
+
+Negative dashboard test:
+  Send any dashboard request without a token. Expect 401.
+
+
+7. SUGGESTED POSTMAN TEST ORDER
+-------------------------------
+
+1. Login as an active user with the required permissions; save accessToken.
+2. GET /api/auth/me to check the token and its permission claims.
+3. GET the dashboard endpoints.
+4. POST /api/users only if the login user has User.Create.
+5. Test review, approve, or cancel with separate eligible RPAs, because these
+   requests can advance or terminate a workflow.
+6. Run negative tests with a missing token, insufficient permission, or
+   invalid input. Keep these separate from tests that mutate database state.
+
+
+8. ROUTES NOT CURRENTLY EXPOSED OVER HTTP
+-----------------------------------------
+
+The codebase contains service/repository methods for adding recipients,
+recording SMS attempts, and producing date-range, department, action-history,
+and SMS-delivery reports. There are no controller routes for those operations
+in the current API. They cannot be called from Postman until HTTP controller
+actions are added. Do not treat stored-procedure names as API URLs.
+
+The API currently has no dedicated automated test project detected in the
+solution. The scripts in this document are Postman request tests, not an
+existing xUnit/NUnit test suite.

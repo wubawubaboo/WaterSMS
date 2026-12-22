@@ -38,8 +38,8 @@ public class WorkflowRoutingRuleConfiguration
             .HasForeignKey(x => x.WorkflowStepId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Department>()
-            .WithMany()
+        builder.HasOne(x => x.ConfiguredDepartment)
+            .WithMany(x => x.WorkflowRoutingRules)
             .HasForeignKey(x => x.ConfiguredDepartmentId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);

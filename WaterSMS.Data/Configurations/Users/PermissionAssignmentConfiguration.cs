@@ -60,7 +60,7 @@ public class PermissionAssignmentConfiguration
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Department)
-            .WithMany()
+            .WithMany(x => x.PermissionAssignments)
             .HasForeignKey(x => x.ScopeId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);

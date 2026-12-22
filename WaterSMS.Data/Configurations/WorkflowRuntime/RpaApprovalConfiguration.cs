@@ -63,7 +63,7 @@ public class RpaApprovalConfiguration
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Department)
-            .WithMany()
+            .WithMany(x => x.RpaApprovals)
             .HasForeignKey(x => x.DepartmentId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);

@@ -64,3 +64,4 @@ C:\xampp\htdocs\WaterSMS\WaterSMS.Data\obj\Debug\net10.0\refint\WaterSMS.Data.dl
 C:\xampp\htdocs\WaterSMS\WaterSMS.Data\obj\Debug\net10.0\WaterSMS.Data.pdb
 C:\xampp\htdocs\WaterSMS\WaterSMS.Data\obj\Debug\net10.0\WaterSMS.Data.genruntimeconfig.cache
 C:\xampp\htdocs\WaterSMS\WaterSMS.Data\obj\Debug\net10.0\ref\WaterSMS.Data.dll
+C:\xampp\htdocs\WaterSMS\WaterSMS.Data\obj\Debug\net10.0\WaterSMS.Data.sourcelink.json
