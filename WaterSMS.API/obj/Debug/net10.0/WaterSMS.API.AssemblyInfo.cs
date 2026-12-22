@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("WaterSMS.API")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+657e2056feaab84252a77573f06b132f7df73a92")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b574b2e0860499033fd82e0d5552da484b4dd8ab")]
 [assembly: System.Reflection.AssemblyProductAttribute("WaterSMS.API")]
 [assembly: System.Reflection.AssemblyTitleAttribute("WaterSMS.API")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

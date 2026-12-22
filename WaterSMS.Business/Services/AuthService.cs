@@ -60,8 +60,14 @@ public class AuthService : IAuthService
                 user.PasswordHash);
         }
 
-        var permissions = user.PermissionMaps
-            .Select(pm => pm.Permission.PermissionName)
+        var now = DateTime.UtcNow;
+
+        var permissions = user.PermissionAssignments
+            .Where(pa =>
+                pa.IsActive &&
+                (pa.EffectiveFrom == null || pa.EffectiveFrom <= now) &&
+                (pa.EffectiveTo == null || pa.EffectiveTo > now))
+            .Select(pa => pa.Permission.PermissionName)
             .Distinct()
             .ToList();
 

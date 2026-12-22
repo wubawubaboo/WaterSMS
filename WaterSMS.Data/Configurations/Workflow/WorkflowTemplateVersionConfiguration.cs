@@ -38,7 +38,7 @@ public class WorkflowTemplateVersionConfiguration
             .HasColumnName("published_at");
 
         builder.HasOne(x => x.WorkflowTemplate)
-            .WithMany()
+            .WithMany(x => x.Versions)
             .HasForeignKey(x => x.WorkflowTemplateId)
             .OnDelete(DeleteBehavior.Restrict);
 
@@ -46,6 +46,7 @@ public class WorkflowTemplateVersionConfiguration
         {
             x.WorkflowTemplateId,
             x.VersionNumber
-        }).IsUnique();
+        }).IsUnique()
+          .HasDatabaseName("UQ_workflow_template_versions_number");
     }
 }

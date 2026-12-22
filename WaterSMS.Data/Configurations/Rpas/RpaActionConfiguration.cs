@@ -33,8 +33,8 @@ public class RpaActionConfiguration
             .HasColumnName("date_done")
             .HasDefaultValueSql("SYSUTCDATETIME()");
 
-        builder.HasOne<Rpa>()
-            .WithMany()
+        builder.HasOne(x => x.Rpa)
+            .WithMany(x => x.RpaActions)
             .HasForeignKey(x => x.RpaNumber)
             .OnDelete(DeleteBehavior.Restrict);
 
@@ -42,5 +42,17 @@ public class RpaActionConfiguration
             .WithMany(x => x.RpaActions)
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => new
+        {
+            x.RpaNumber,
+            x.DateDone
+        }).HasDatabaseName("IX_rpa_actions_rpa_date");
+
+        builder.HasIndex(x => new
+        {
+            x.UserId,
+            x.DateDone
+        }).HasDatabaseName("IX_rpa_actions_user_date");
     }
 }

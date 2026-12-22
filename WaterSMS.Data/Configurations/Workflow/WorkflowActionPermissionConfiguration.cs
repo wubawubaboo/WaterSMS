@@ -24,7 +24,7 @@ public class WorkflowActionPermissionConfiguration
             .HasColumnName("permission_id");
 
         builder.HasOne(x => x.WorkflowStepAction)
-            .WithMany()
+            .WithMany(x => x.Permissions)
             .HasForeignKey(x => x.WorkflowStepActionId)
             .OnDelete(DeleteBehavior.Restrict);
 

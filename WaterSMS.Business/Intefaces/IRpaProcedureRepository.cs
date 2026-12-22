@@ -12,9 +12,7 @@ public interface IRpaProcedureRepository
         int userId,
         string? remarks);
 
-    Task CancelAsync(
-        int rpaNumber,
-        string remarks);
+    Task CancelAsync(int rpaNumber, int userId, string? remarks);
 
     // Recipients
     Task AddMultipleRecipientsAsync(
@@ -24,7 +22,10 @@ public interface IRpaProcedureRepository
     // SMS
     Task<int> AddSmsAttemptAsync(
         int rpaNumber,
-        string phoneNumber);
+        string phoneNumber,
+        int attemptNumber,
+        string status,
+        string? errorMessage = null);
 
     // Dashboard
     Task<List<RpaStatusCountDto>> GetRpaStatusCountsAsync();

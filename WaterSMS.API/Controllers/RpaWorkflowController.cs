@@ -65,8 +65,14 @@ public class RpaWorkflowController : ControllerBase
         int rpaNumber,
         [FromBody] RpaCancelDto request)
     {
+        var userId = GetCurrentUserId();
+
+        if (userId == null)
+            return Unauthorized();
+
         await _service.CancelAsync(
             rpaNumber,
+            userId.Value,
             request.Remarks);
 
         return Ok(new

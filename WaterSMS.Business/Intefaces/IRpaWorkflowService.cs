@@ -11,7 +11,7 @@ public interface IRpaWorkflowService
         int userId,
         string? remarks);
 
-    Task CancelAsync(int rpaNumber, string remarks);
+    Task CancelAsync(int rpaNumber, int userId, string? remarks);
 
     Task AddMultipleRecipientsAsync(
         int rpaNumber,
@@ -19,5 +19,8 @@ public interface IRpaWorkflowService
 
     Task<int> AddSmsAttemptAsync(
         int rpaNumber,
-        string phoneNumber);
+        string phoneNumber,
+        int attemptNumber,
+        string status,
+        string? errorMessage = null);
 }

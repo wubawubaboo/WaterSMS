@@ -16,10 +16,6 @@ public class RpaProcedureRepository : IRpaProcedureRepository
         _context = context;
     }
 
-    // ==========================================
-    // RPA WORKFLOW
-    // ==========================================
-
     public async Task ReviewAsync(int rpaNumber, int userId)
     {
         await _context.Database.ExecuteSqlInterpolatedAsync(
@@ -42,11 +38,12 @@ public class RpaProcedureRepository : IRpaProcedureRepository
         );
     }
 
-    public async Task CancelAsync(int rpaNumber, string remarks)
+    public async Task CancelAsync(int rpaNumber, int userId, string? remarks)
     {
         await _context.Database.ExecuteSqlInterpolatedAsync(
             $@"EXEC dbo.sp_RPA_Cancel
                 @RpaNumber = {rpaNumber},
+                @UserId = {userId},
                 @Remarks = {remarks}"
         );
     }
@@ -107,7 +104,10 @@ public class RpaProcedureRepository : IRpaProcedureRepository
 
     public async Task<int> AddSmsAttemptAsync(
         int rpaNumber,
-        string phoneNumber)
+        string phoneNumber,
+        int attemptNumber,
+        string status,
+        string? errorMessage = null)
     {
         var rpaParameter = new SqlParameter(
             "@RpaNumber",
@@ -124,24 +124,42 @@ public class RpaProcedureRepository : IRpaProcedureRepository
             Value = phoneNumber
         };
 
-        var smsIdParameter = new SqlParameter(
-            "@SmsId",
+        var attemptNumberParameter = new SqlParameter(
+            "@AttemptNumber",
             SqlDbType.Int)
         {
-            Direction = ParameterDirection.Output
+            Value = attemptNumber
         };
 
-        await _context.Database.ExecuteSqlRawAsync(
+        var statusParameter = new SqlParameter(
+            "@Status",
+            SqlDbType.VarChar,
+            30)
+        {
+            Value = status
+        };
+
+        var errorMessageParameter = new SqlParameter(
+            "@ErrorMessage",
+            SqlDbType.VarChar,
+            -1)
+        {
+            Value = (object?)errorMessage ?? DBNull.Value
+        };
+
+        return await _context.Database.SqlQueryRaw<int>(
             @"EXEC dbo.sp_RPASMS_AddAttempt
                 @RpaNumber = @RpaNumber,
                 @PhoneNumber = @PhoneNumber,
-                @SmsId = @SmsId OUTPUT",
+                @AttemptNumber = @AttemptNumber,
+                @Status = @Status,
+                @ErrorMessage = @ErrorMessage",
             rpaParameter,
             phoneParameter,
-            smsIdParameter
-        );
-
-        return (int)smsIdParameter.Value;
+            attemptNumberParameter,
+            statusParameter,
+            errorMessageParameter
+        ).SingleAsync();
     }
 
     // ==========================================

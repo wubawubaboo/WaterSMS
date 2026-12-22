@@ -69,7 +69,7 @@ public class WorkflowStepConfiguration
             .HasDefaultValue(false);
 
         builder.HasOne(x => x.WorkflowTemplateVersion)
-            .WithMany()
+            .WithMany(x => x.Steps)
             .HasForeignKey(x => x.WorkflowTemplateVersionId)
             .OnDelete(DeleteBehavior.Restrict);
 

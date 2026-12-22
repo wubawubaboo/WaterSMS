@@ -60,8 +60,8 @@ public class RpaConfiguration : IEntityTypeConfiguration<Rpa>
         builder.Property(x => x.DateTimePosted)
             .HasColumnName("date_time_posted");
 
-        builder.HasOne(x => x.Creator)
-            .WithMany()
+        builder.HasOne(x => x.CreatedByUser)
+            .WithMany(x => x.CreatedRpas)
             .HasForeignKey(x => x.CreatedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
@@ -70,8 +70,8 @@ public class RpaConfiguration : IEntityTypeConfiguration<Rpa>
             .HasForeignKey(x => x.OriginDepartmentId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<User>()
-            .WithMany()
+        builder.HasOne(x => x.Conductor)
+            .WithMany(x => x.ConductedRpas)
             .HasForeignKey(x => x.ConductorId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);

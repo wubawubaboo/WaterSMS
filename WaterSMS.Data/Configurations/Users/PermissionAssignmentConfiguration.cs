@@ -50,12 +50,12 @@ public class PermissionAssignmentConfiguration
             .HasDefaultValueSql("SYSUTCDATETIME()");
 
         builder.HasOne(x => x.User)
-            .WithMany()
+            .WithMany(x => x.PermissionAssignments)
             .HasForeignKey(x => x.UserId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.Permission)
-            .WithMany()
+            .WithMany(x => x.Assignments)
             .HasForeignKey(x => x.PermissionId)
             .OnDelete(DeleteBehavior.Restrict);
 
@@ -65,8 +65,8 @@ public class PermissionAssignmentConfiguration
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<User>()
-            .WithMany()
+        builder.HasOne(x => x.AssignedByUser)
+            .WithMany(x => x.PermissionAssignmentsGranted)
             .HasForeignKey(x => x.AssignedByUserId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
@@ -77,6 +77,7 @@ public class PermissionAssignmentConfiguration
             x.PermissionId,
             x.ScopeType,
             x.ScopeId
-        });
+        }).IsUnique()
+          .HasDatabaseName("UX_permission_assignments_user_permission_scope");
     }
 }

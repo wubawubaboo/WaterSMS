@@ -34,7 +34,7 @@ public class WorkflowRoutingRuleConfiguration
             .HasDefaultValue(true);
 
         builder.HasOne(x => x.WorkflowStep)
-            .WithMany()
+            .WithMany(x => x.RoutingRules)
             .HasForeignKey(x => x.WorkflowStepId)
             .OnDelete(DeleteBehavior.Restrict);
 

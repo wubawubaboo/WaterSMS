@@ -17,6 +17,12 @@ public class WorkflowTemplateConfiguration
             .HasColumnName("workflow_template_id")
             .ValueGeneratedOnAdd();
 
+        builder.Property(x => x.TemplateCode)
+            .HasColumnName("template_code")
+            .HasMaxLength(100)
+            .IsUnicode(false)
+            .IsRequired();
+
         builder.Property(x => x.TemplateName)
             .HasColumnName("template_name")
             .HasMaxLength(200)
@@ -39,9 +45,13 @@ public class WorkflowTemplateConfiguration
             .HasColumnName("created_at")
             .HasDefaultValueSql("SYSUTCDATETIME()");
 
-        builder.HasOne<User>()
-            .WithMany()
+        builder.HasOne(x => x.CreatedByUser)
+            .WithMany(x => x.CreatedWorkflowTemplates)
             .HasForeignKey(x => x.CreatedByUserId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasIndex(x => x.TemplateCode)
+            .IsUnique()
+            .HasDatabaseName("UQ_workflow_templates_code");
     }
 }

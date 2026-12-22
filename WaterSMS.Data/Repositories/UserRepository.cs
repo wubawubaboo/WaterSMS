@@ -15,20 +15,17 @@ public class UserRepository : IUserRepository
     }
 
     // Get user with assigned permissions for authentication
-    public async Task<User?> GetByUsernameWithPermissionsAsync(
-        string username)
+    public async Task<User?> GetByUsernameWithPermissionsAsync(string username)
     {
         return await _context.Users
-            .AsNoTracking()
-            .Include(u => u.PermissionMaps)
-                .ThenInclude(pm => pm.Permission)
-            .FirstOrDefaultAsync(u => u.Username == username);
+        .AsNoTracking()
+        .Include(u => u.PermissionAssignments)
+            .ThenInclude(pa => pa.Permission)
+        .FirstOrDefaultAsync(u => u.Username == username);
     }
 
     // Update password hash
-    public async Task UpdatePasswordHashAsync(
-        int userId,
-        string passwordHash)
+    public async Task UpdatePasswordHashAsync( int userId, string passwordHash)
     {
         var user = await _context.Users
             .FirstOrDefaultAsync(u => u.UserId == userId);
@@ -81,10 +78,14 @@ public class UserRepository : IUserRepository
     {
         foreach (var permissionId in permissionIds.Distinct())
         {
-            user.PermissionMaps.Add(new PermissionMap
+            user.PermissionAssignments.Add(new PermissionAssignment
             {
                 User = user,
-                PermissionId = permissionId
+                PermissionId = permissionId,
+                ScopeType = "Global",
+                ScopeId = null,
+                IsActive = true,
+                AssignedAt = DateTime.UtcNow
             });
         }
 

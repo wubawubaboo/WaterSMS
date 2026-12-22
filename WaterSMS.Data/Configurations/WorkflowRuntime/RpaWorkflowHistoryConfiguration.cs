@@ -46,25 +46,25 @@ public class RpaWorkflowHistoryConfiguration
             .HasColumnName("performed_at")
             .HasDefaultValueSql("SYSUTCDATETIME()");
 
-        builder.HasOne<RpaWorkflowInstance>()
-            .WithMany()
+        builder.HasOne(x => x.Instance)
+            .WithMany(x => x.History)
             .HasForeignKey(x => x.RpaWorkflowInstanceId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<WorkflowStep>()
+        builder.HasOne(x => x.FromStep)
             .WithMany()
             .HasForeignKey(x => x.FromStepId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<WorkflowStep>()
+        builder.HasOne(x => x.ToStep)
             .WithMany()
             .HasForeignKey(x => x.ToStepId)
             .IsRequired(false)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<User>()
-            .WithMany()
+        builder.HasOne(x => x.Actor)
+            .WithMany(x => x.WorkflowHistoryActions)
             .HasForeignKey(x => x.ActorUserId)
             .OnDelete(DeleteBehavior.Restrict);
 

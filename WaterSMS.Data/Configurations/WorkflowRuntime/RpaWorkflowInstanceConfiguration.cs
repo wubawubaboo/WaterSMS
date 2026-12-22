@@ -44,17 +44,17 @@ public class RpaWorkflowInstanceConfiguration
             .HasColumnName("row_version")
             .IsRowVersion();
 
-        builder.HasOne<Rpa>()
-            .WithMany()
-            .HasForeignKey(x => x.RpaNumber)
+        builder.HasOne(x => x.Rpa)
+            .WithOne(x => x.WorkflowInstance)
+            .HasForeignKey<RpaWorkflowInstance>(x => x.RpaNumber)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<WorkflowTemplateVersion>()
-            .WithMany()
+        builder.HasOne(x => x.TemplateVersion)
+            .WithMany(x => x.Instances)
             .HasForeignKey(x => x.WorkflowTemplateVersionId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<WorkflowStep>()
+        builder.HasOne(x => x.CurrentStep)
             .WithMany()
             .HasForeignKey(x => x.CurrentStepId)
             .IsRequired(false)

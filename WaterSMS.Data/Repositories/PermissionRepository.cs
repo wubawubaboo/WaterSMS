@@ -24,7 +24,7 @@ public class PermissionRepository : IPermissionRepository
 
     public Task<List<Permission>> GetByUserIdAsync(int userId)
     {
-        return _context.PermissionMaps
+        return _context.PermissionAssignments
             .AsNoTracking()
             .Where(pm => pm.UserId == userId)
             .Select(pm => pm.Permission)
@@ -34,7 +34,7 @@ public class PermissionRepository : IPermissionRepository
 
     public Task<bool> ExistsAsync(int userId, int permissionId)
     {
-        return _context.PermissionMaps
+        return _context.PermissionAssignments
             .AsNoTracking()
             .AnyAsync(pm =>
                 pm.UserId == userId &&
@@ -43,18 +43,26 @@ public class PermissionRepository : IPermissionRepository
 
     public async Task AssignAsync(int userId, int permissionId)
     {
-        _context.PermissionMaps.Add(new PermissionMap
+        var assignment = new PermissionAssignment
         {
             UserId = userId,
-            PermissionId = permissionId
-        });
+            PermissionId = permissionId,
+            ScopeType = "Global",
+            ScopeId = null,
+            IsActive = true,
+            EffectiveFrom = DateTime.UtcNow,
+            EffectiveTo = null,
+            AssignedAt = DateTime.UtcNow
+        };
+
+        _context.PermissionAssignments.Add(assignment);
 
         await _context.SaveChangesAsync();
     }
 
     public async Task RemoveAsync(int userId, int permissionId)
     {
-        var permissionMap = await _context.PermissionMaps
+        var permissionMap = await _context.PermissionAssignments
             .FirstOrDefaultAsync(pm =>
                 pm.UserId == userId &&
                 pm.PermissionId == permissionId);
@@ -65,7 +73,7 @@ public class PermissionRepository : IPermissionRepository
                 "The user does not have this permission.");
         }
 
-        _context.PermissionMaps.Remove(permissionMap);
+        _context.PermissionAssignments.Remove(permissionMap);
         await _context.SaveChangesAsync();
     }
 }

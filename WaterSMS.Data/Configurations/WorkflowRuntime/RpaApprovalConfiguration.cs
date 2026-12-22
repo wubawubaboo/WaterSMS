@@ -47,22 +47,22 @@ public class RpaApprovalConfiguration
             .HasColumnName("approved_at")
             .HasDefaultValueSql("SYSUTCDATETIME()");
 
-        builder.HasOne<RpaWorkflowInstance>()
-            .WithMany()
+        builder.HasOne(x => x.Instance)
+            .WithMany(x => x.Approvals)
             .HasForeignKey(x => x.RpaWorkflowInstanceId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<WorkflowStep>()
+        builder.HasOne(x => x.Step)
             .WithMany()
             .HasForeignKey(x => x.WorkflowStepId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<User>()
-            .WithMany()
+        builder.HasOne(x => x.Approver)
+            .WithMany(x => x.RpaApprovals)
             .HasForeignKey(x => x.ApproverUserId)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne<Department>()
+        builder.HasOne(x => x.Department)
             .WithMany()
             .HasForeignKey(x => x.DepartmentId)
             .IsRequired(false)

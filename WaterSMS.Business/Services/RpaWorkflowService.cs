@@ -26,9 +26,9 @@ public class RpaWorkflowService : IRpaWorkflowService
             remarks);
     }
 
-    public Task CancelAsync(int rpaNumber, string remarks)
+    public Task CancelAsync(int rpaNumber, int userId, string? remarks)
     {
-        return _repository.CancelAsync(rpaNumber, remarks);
+        return _repository.CancelAsync(rpaNumber, userId, remarks);
     }
 
     public Task AddMultipleRecipientsAsync(
@@ -42,10 +42,16 @@ public class RpaWorkflowService : IRpaWorkflowService
 
     public Task<int> AddSmsAttemptAsync(
         int rpaNumber,
-        string phoneNumber)
+        string phoneNumber,
+        int attemptNumber,
+        string status,
+        string? errorMessage = null)
     {
         return _repository.AddSmsAttemptAsync(
             rpaNumber,
-            phoneNumber);
+            phoneNumber,
+            attemptNumber,
+            status,
+            errorMessage);
     }
 }
