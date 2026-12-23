@@ -17,8 +17,8 @@ public class WorkflowStepConfiguration
             .HasColumnName("workflow_step_id")
             .ValueGeneratedOnAdd();
 
-        builder.Property(x => x.WorkflowTemplateVersionId)
-            .HasColumnName("workflow_template_version_id");
+        builder.Property(x => x.WorkflowTemplateId)
+            .HasColumnName("workflow_template_id");
 
         builder.Property(x => x.StepCode)
             .HasColumnName("step_code")
@@ -68,26 +68,38 @@ public class WorkflowStepConfiguration
             .HasColumnName("is_terminal_step")
             .HasDefaultValue(false);
 
-        builder.HasOne(x => x.WorkflowTemplateVersion)
+        builder.Property(x => x.IsEnabled)
+            .HasColumnName("is_enabled")
+            .HasDefaultValue(true);
+
+        builder.Property(x => x.IsDeleted)
+            .HasColumnName("is_deleted")
+            .HasDefaultValue(false);
+
+        builder.HasOne(x => x.WorkflowTemplate)
             .WithMany(x => x.Steps)
-            .HasForeignKey(x => x.WorkflowTemplateVersionId)
+            .HasForeignKey(x => x.WorkflowTemplateId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(x => new
         {
-            x.WorkflowTemplateVersionId,
+            x.WorkflowTemplateId,
             x.StepCode
-        }).IsUnique().HasDatabaseName("UQ_workflow_steps_code");
+        }).IsUnique()
+          .HasFilter("[is_deleted] = 0")
+          .HasDatabaseName("UQ_workflow_steps_code");
 
         builder.HasIndex(x => new
         {
-            x.WorkflowTemplateVersionId,
+            x.WorkflowTemplateId,
             x.SequenceNumber
-        }).IsUnique().HasDatabaseName("UQ_workflow_steps_sequence");
+        }).IsUnique()
+          .HasFilter("[is_deleted] = 0")
+          .HasDatabaseName("UQ_workflow_steps_sequence");
 
-        builder.HasIndex(x => x.WorkflowTemplateVersionId)
+        builder.HasIndex(x => x.WorkflowTemplateId)
             .IsUnique()
-            .HasFilter("[is_initial_step] = 1")
+            .HasFilter("[is_initial_step] = 1 AND [is_deleted] = 0")
             .HasDatabaseName("UX_workflow_steps_one_initial");
     }
 }

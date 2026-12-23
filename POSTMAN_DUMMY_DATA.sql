@@ -1,8 +1,9 @@
 /*
     WaterSMS Postman test data
     -------------------------
-    Run this script against the WaterSMS database after the schema and stored
-    procedures from script.sql have been installed.
+    Run this script against the WaterSMS database after installing the schema
+    and stored procedures from script.sql and applying
+    MIGRATE_WORKFLOW_TEMPLATES_NO_VERSIONS.sql.
 
     Test-only credentials:
       Admin:  postman.seed.admin  / PostmanTest123!
@@ -40,7 +41,6 @@ BEGIN TRY
     DECLARE @AdminUserId INT;
     DECLARE @ReaderUserId INT;
     DECLARE @TemplateId INT;
-    DECLARE @VersionId INT;
     DECLARE @ActionStepId INT;
     DECLARE @DoneStepId INT;
     DECLARE @ReviewRpaNumber INT;
@@ -246,36 +246,8 @@ BEGIN TRY
 
     IF EXISTS
     (
-        SELECT 1
-        FROM dbo.workflow_template_versions
-        WHERE workflow_template_id = @TemplateId
-          AND version_number = 1
-    )
-    BEGIN
-        UPDATE dbo.workflow_template_versions
-        SET version_status = 'Published',
-            published_at = COALESCE(published_at, @Now)
-        WHERE workflow_template_id = @TemplateId
-          AND version_number = 1;
-    END
-    ELSE
-    BEGIN
-        INSERT INTO dbo.workflow_template_versions
-            (workflow_template_id, version_number, version_status,
-             published_at, created_at)
-        VALUES
-            (@TemplateId, 1, 'Published', @Now, @Now);
-    END;
-
-    SELECT @VersionId = workflow_template_version_id
-    FROM dbo.workflow_template_versions
-    WHERE workflow_template_id = @TemplateId
-      AND version_number = 1;
-
-    IF EXISTS
-    (
         SELECT 1 FROM dbo.workflow_steps
-        WHERE workflow_template_version_id = @VersionId
+        WHERE workflow_template_id = @TemplateId
           AND step_code = 'POSTMAN-ACTION'
     )
     BEGIN
@@ -288,18 +260,18 @@ BEGIN TRY
             completion_policy = 'First',
             is_initial_step = 1,
             is_terminal_step = 0
-        WHERE workflow_template_version_id = @VersionId
+        WHERE workflow_template_id = @TemplateId
           AND step_code = 'POSTMAN-ACTION';
     END
     ELSE
     BEGIN
         INSERT INTO dbo.workflow_steps
-            (workflow_template_version_id, step_code, step_name,
+            (workflow_template_id, step_code, step_name,
              step_description, sequence_number, scope_resolution,
              permission_match_mode, completion_policy, is_initial_step,
              is_terminal_step)
         VALUES
-            (@VersionId, 'POSTMAN-ACTION', 'Postman Action Step',
+            (@TemplateId, 'POSTMAN-ACTION', 'Postman Action Step',
              'Allows the test user to review, approve, or cancel.', 1,
              'Global', 'ANY', 'First', 1, 0);
     END;
@@ -307,7 +279,7 @@ BEGIN TRY
     IF EXISTS
     (
         SELECT 1 FROM dbo.workflow_steps
-        WHERE workflow_template_version_id = @VersionId
+        WHERE workflow_template_id = @TemplateId
           AND step_code = 'POSTMAN-DONE'
     )
     BEGIN
@@ -320,30 +292,30 @@ BEGIN TRY
             completion_policy = 'First',
             is_initial_step = 0,
             is_terminal_step = 1
-        WHERE workflow_template_version_id = @VersionId
+        WHERE workflow_template_id = @TemplateId
           AND step_code = 'POSTMAN-DONE';
     END
     ELSE
     BEGIN
         INSERT INTO dbo.workflow_steps
-            (workflow_template_version_id, step_code, step_name,
+            (workflow_template_id, step_code, step_name,
              step_description, sequence_number, scope_resolution,
              permission_match_mode, completion_policy, is_initial_step,
              is_terminal_step)
         VALUES
-            (@VersionId, 'POSTMAN-DONE', 'Postman Completed Step',
+            (@TemplateId, 'POSTMAN-DONE', 'Postman Completed Step',
              'Target step for successful review or approval tests.', 2,
              'Global', 'ANY', 'First', 0, 1);
     END;
 
     SELECT @ActionStepId = workflow_step_id
     FROM dbo.workflow_steps
-    WHERE workflow_template_version_id = @VersionId
+    WHERE workflow_template_id = @TemplateId
       AND step_code = 'POSTMAN-ACTION';
 
     SELECT @DoneStepId = workflow_step_id
     FROM dbo.workflow_steps
-    WHERE workflow_template_version_id = @VersionId
+    WHERE workflow_template_id = @TemplateId
       AND step_code = 'POSTMAN-DONE';
 
     IF NOT EXISTS
@@ -415,7 +387,7 @@ BEGIN TRY
     IF EXISTS
     (
         SELECT 1 FROM dbo.workflow_transitions
-        WHERE workflow_template_version_id = @VersionId
+        WHERE workflow_template_id = @TemplateId
           AND transition_code = 'Review'
     )
     BEGIN
@@ -425,23 +397,23 @@ BEGIN TRY
             transition_name = 'Postman Review',
             transition_type = 'Forward',
             requires_remarks = 0
-        WHERE workflow_template_version_id = @VersionId
+        WHERE workflow_template_id = @TemplateId
           AND transition_code = 'Review';
     END
     ELSE
     BEGIN
         INSERT INTO dbo.workflow_transitions
-            (workflow_template_version_id, from_step_id, to_step_id,
+            (workflow_template_id, from_step_id, to_step_id,
              transition_code, transition_name, transition_type, requires_remarks)
         VALUES
-            (@VersionId, @ActionStepId, @DoneStepId, 'Review',
+            (@TemplateId, @ActionStepId, @DoneStepId, 'Review',
              'Postman Review', 'Forward', 0);
     END;
 
     IF EXISTS
     (
         SELECT 1 FROM dbo.workflow_transitions
-        WHERE workflow_template_version_id = @VersionId
+        WHERE workflow_template_id = @TemplateId
           AND transition_code = 'Approve'
     )
     BEGIN
@@ -451,16 +423,16 @@ BEGIN TRY
             transition_name = 'Postman Approve',
             transition_type = 'Forward',
             requires_remarks = 1
-        WHERE workflow_template_version_id = @VersionId
+        WHERE workflow_template_id = @TemplateId
           AND transition_code = 'Approve';
     END
     ELSE
     BEGIN
         INSERT INTO dbo.workflow_transitions
-            (workflow_template_version_id, from_step_id, to_step_id,
+            (workflow_template_id, from_step_id, to_step_id,
              transition_code, transition_name, transition_type, requires_remarks)
         VALUES
-            (@VersionId, @ActionStepId, @DoneStepId, 'Approve',
+            (@TemplateId, @ActionStepId, @DoneStepId, 'Approve',
              'Postman Approve', 'Forward', 1);
     END;
 
@@ -588,7 +560,7 @@ BEGIN TRY
     WHERE wi.rpa_number IN (@ReviewRpaNumber, @ApproveRpaNumber, @CancelRpaNumber);
 
     UPDATE wi
-    SET workflow_template_version_id = @VersionId,
+    SET workflow_template_id = @TemplateId,
         current_step_id = @ActionStepId,
         workflow_status = 'InProgress',
         started_at = @Now,
@@ -597,9 +569,9 @@ BEGIN TRY
     WHERE wi.rpa_number IN (@ReviewRpaNumber, @ApproveRpaNumber, @CancelRpaNumber);
 
     INSERT INTO dbo.rpa_workflow_instances
-        (rpa_number, workflow_template_version_id, current_step_id,
+        (rpa_number, workflow_template_id, current_step_id,
          workflow_status, started_at, completed_at)
-    SELECT seed.rpa_number, @VersionId, @ActionStepId,
+    SELECT seed.rpa_number, @TemplateId, @ActionStepId,
            'InProgress', @Now, NULL
     FROM (VALUES
         (@ReviewRpaNumber),

@@ -22,7 +22,6 @@ public class AppDbContext : DbContext
     public DbSet<RpaSms> RpaSms => Set<RpaSms>();
     public DbSet<PermissionAssignment> PermissionAssignments => Set<PermissionAssignment>();
     public DbSet<WorkflowTemplate> WorkflowTemplates => Set<WorkflowTemplate>();
-    public DbSet<WorkflowTemplateVersion> WorkflowTemplateVersions => Set<WorkflowTemplateVersion>();
     public DbSet<WorkflowStep> WorkflowSteps => Set<WorkflowStep>();
     public DbSet<WorkflowStepPermission> WorkflowStepPermissions => Set<WorkflowStepPermission>();
     public DbSet<WorkflowStepAction> WorkflowStepActions => Set<WorkflowStepAction>();

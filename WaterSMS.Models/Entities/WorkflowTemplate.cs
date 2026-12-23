@@ -11,5 +11,7 @@ public class WorkflowTemplate
     public DateTime CreatedAt { get; set; }
 
     public User? CreatedByUser { get; set; }
-    public ICollection<WorkflowTemplateVersion> Versions { get; set; } = new List<WorkflowTemplateVersion>();
+    public ICollection<WorkflowStep> Steps { get; set; } = new List<WorkflowStep>();
+    public ICollection<WorkflowTransition> Transitions { get; set; } = new List<WorkflowTransition>();
+    public ICollection<RpaWorkflowInstance> Instances { get; set; } = new List<RpaWorkflowInstance>();
 }

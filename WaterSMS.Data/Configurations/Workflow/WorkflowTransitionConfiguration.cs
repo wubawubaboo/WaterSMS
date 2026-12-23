@@ -17,8 +17,8 @@ public class WorkflowTransitionConfiguration
             .HasColumnName("workflow_transition_id")
             .ValueGeneratedOnAdd();
 
-        builder.Property(x => x.WorkflowTemplateVersionId)
-            .HasColumnName("workflow_template_version_id");
+        builder.Property(x => x.WorkflowTemplateId)
+            .HasColumnName("workflow_template_id");
 
         builder.Property(x => x.FromStepId)
             .HasColumnName("from_step_id");
@@ -48,9 +48,9 @@ public class WorkflowTransitionConfiguration
             .HasColumnName("requires_remarks")
             .HasDefaultValue(false);
 
-        builder.HasOne(x => x.WorkflowTemplateVersion)
+        builder.HasOne(x => x.WorkflowTemplate)
             .WithMany(x => x.Transitions)
-            .HasForeignKey(x => x.WorkflowTemplateVersionId)
+            .HasForeignKey(x => x.WorkflowTemplateId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.FromStep)
@@ -66,7 +66,7 @@ public class WorkflowTransitionConfiguration
 
         builder.HasIndex(x => new
         {
-            x.WorkflowTemplateVersionId,
+            x.WorkflowTemplateId,
             x.TransitionCode
         }).IsUnique()
           .HasDatabaseName("UQ_workflow_transitions_code");

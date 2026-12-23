@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IPermissionService, PermissionService>();
         services.AddScoped<IRpaWorkflowService, RpaWorkflowService>();
+        services.AddScoped<IWorkflowTemplateService, WorkflowTemplateService>();
         services.AddScoped<IDashboardService, DashboardService>();
 
         services.AddSingleton<IAuthorizationPolicyProvider, PermissionPolicyProvider>();

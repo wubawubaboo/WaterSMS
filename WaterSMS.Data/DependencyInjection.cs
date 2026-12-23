@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<IPermissionRepository, PermissionRepository>();
         services.AddScoped<IRpaProcedureRepository, RpaProcedureRepository>();
         services.AddScoped<IRpaRepository, RpaRepository>();
+        services.AddScoped<IWorkflowTemplateRepository, WorkflowTemplateRepository>();
 
         return services;
     }

@@ -20,8 +20,8 @@ public class RpaWorkflowInstanceConfiguration
         builder.Property(x => x.RpaNumber)
             .HasColumnName("rpa_number");
 
-        builder.Property(x => x.WorkflowTemplateVersionId)
-            .HasColumnName("workflow_template_version_id");
+        builder.Property(x => x.WorkflowTemplateId)
+            .HasColumnName("workflow_template_id");
 
         builder.Property(x => x.CurrentStepId)
             .HasColumnName("current_step_id");
@@ -49,9 +49,9 @@ public class RpaWorkflowInstanceConfiguration
             .HasForeignKey<RpaWorkflowInstance>(x => x.RpaNumber)
             .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasOne(x => x.TemplateVersion)
+        builder.HasOne(x => x.WorkflowTemplate)
             .WithMany(x => x.Instances)
-            .HasForeignKey(x => x.WorkflowTemplateVersionId)
+            .HasForeignKey(x => x.WorkflowTemplateId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasOne(x => x.CurrentStep)
